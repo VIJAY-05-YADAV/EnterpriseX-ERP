@@ -1,0 +1,70 @@
+{
+  "info": {
+    "name": "EnterpriseX ERP API",
+    "description": "API collection for EnterpriseX ERP assessment. Set baseUrl and token variables before use.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key":"baseUrl","value":"http://localhost:4000"},
+    {"key":"token","value":""}
+  ],
+  "item": [
+    {
+      "name":"Health",
+      "request":{"method":"GET","url":"{{baseUrl}}/health"}
+    },
+    {
+      "name":"Login",
+      "request":{
+        "method":"POST",
+        "header":[{"key":"Content-Type","value":"application/json"}],
+        "body":{"mode":"raw","raw":"{\"email\":\"admin@enterprisex.local\",\"password\":\"Admin@12345\"}"},
+        "url":"{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name":"Dashboard",
+      "request":{
+        "method":"GET",
+        "header":[{"key":"Authorization","value":"Bearer {{token}}"}],
+        "url":"{{baseUrl}}/api/dashboard"
+      }
+    },
+    {
+      "name":"Products",
+      "request":{
+        "method":"GET",
+        "header":[{"key":"Authorization","value":"Bearer {{token}}"}],
+        "url":"{{baseUrl}}/api/products"
+      }
+    },
+    {
+      "name":"Vendors",
+      "request":{
+        "method":"GET",
+        "header":[{"key":"Authorization","value":"Bearer {{token}}"}],
+        "url":"{{baseUrl}}/api/vendors"
+      }
+    },
+    {
+      "name":"Purchase Orders",
+      "request":{
+        "method":"GET",
+        "header":[{"key":"Authorization","value":"Bearer {{token}}"}],
+        "url":"{{baseUrl}}/api/purchase-orders"
+      }
+    },
+    {
+      "name":"Invoices",
+      "request":{
+        "method":"GET",
+        "header":[{"key":"Authorization","value":"Bearer {{token}}"}],
+        "url":"{{baseUrl}}/api/invoices"
+      }
+    },
+    {
+      "name":"Analytics Documentation",
+      "request":{"method":"GET","url":"http://localhost:8000/docs"}
+    }
+  ]
+}

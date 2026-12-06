@@ -1,0 +1,60 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-enterprisex}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_locally}
+      POSTGRES_DB: ${POSTGRES_DB:-enterprisex}
+    volumes: ["pgdata:/var/lib/postgresql/data", "./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks: [internal]
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redisdata:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [internal]
+  api:
+    build: ./apps/api
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-enterprisex}:${POSTGRES_PASSWORD:-change_me_locally}@db:5432/${POSTGRES_DB:-enterprisex}
+      JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-this-please-123456}
+      WEB_ORIGIN: http://localhost:3000
+      REDIS_URL: redis://redis:6379/0
+      ANALYTICS_URL: http://analytics:8000
+    ports: ["4000:4000"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    networks: [internal]
+  analytics:
+    build: ./services/analytics
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-enterprisex}:${POSTGRES_PASSWORD:-change_me_locally}@db:5432/${POSTGRES_DB:-enterprisex}
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [internal]
+  web:
+    build: ./apps/web
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    ports: ["3000:3000"]
+    depends_on: [api]
+    networks: [internal]
+volumes:
+  pgdata:
+  redisdata:
+networks:
+  internal:
+    driver: bridge
